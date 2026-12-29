@@ -1,0 +1,493 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidCreatorProfile(data) {
+      return data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+        data.userId == request.auth.uid &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100 &&
+        data.username is string && data.username.size() >= 2 && data.username.size() <= 40 &&
+        data.bio is string && data.bio.size() <= 400 &&
+        (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 1000)) &&
+        data.niche is string && data.niche.size() >= 1 && data.niche.size() <= 60 &&
+        data.preferredLanguage is string && data.preferredLanguage.size() >= 1 && data.preferredLanguage.size() <= 50 &&
+        data.mainPlatform is string && data.mainPlatform.size() >= 1 && data.mainPlatform.size() <= 50 &&
+        data.otherPlatforms is list && data.otherPlatforms.size() <= 10 &&
+          (data.otherPlatforms.size() == 0 || data.otherPlatforms[0] is string) &&
+        data.followerRange is string && data.followerRange.size() >= 1 && data.followerRange.size() <= 60 &&
+        data.experienceLevel is string && data.experienceLevel.size() >= 1 && data.experienceLevel.size() <= 60 &&
+        data.primaryObjective is string && data.primaryObjective.size() >= 1 && data.primaryObjective.size() <= 120 &&
+        data.monthlyContentGoal is int && data.monthlyContentGoal >= 1 && data.monthlyContentGoal <= 300 &&
+        (!('monthlyFollowerGoal' in data) || (data.monthlyFollowerGoal is int && data.monthlyFollowerGoal >= 0 && data.monthlyFollowerGoal <= 100000000)) &&
+        data.currencyCode in ['INR', 'USD', 'EUR', 'GBP'] &&
+        data.onboardingCompleted is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidContentIdea(data) {
+      return data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+        data.userId == request.auth.uid &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.summary is string && data.summary.size() <= 1200 &&
+        data.targetAudience is string && data.targetAudience.size() <= 300 &&
+        data.hook is string && data.hook.size() <= 600 &&
+        data.contentFormat is string && data.contentFormat.size() >= 1 && data.contentFormat.size() <= 80 &&
+        data.platform is string && data.platform.size() >= 1 && data.platform.size() <= 60 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+        data.language is string && data.language.size() >= 1 && data.language.size() <= 50 &&
+        data.tone is string && data.tone.size() <= 60 &&
+        data.objective is string && data.objective.size() <= 120 &&
+        data.valueProposition is string && data.valueProposition.size() <= 800 &&
+        data.thumbnailConcept is string && data.thumbnailConcept.size() <= 600 &&
+        data.suggestedDuration is string && data.suggestedDuration.size() <= 80 &&
+        data.suggestedCta is string && data.suggestedCta.size() <= 400 &&
+        data.contentStructure is list && data.contentStructure.size() <= 15 &&
+          (data.contentStructure.size() == 0 || data.contentStructure[0] is string) &&
+        data.favorite is bool &&
+        data.queuedForPlanner is bool &&
+        data.plannerNote is string && data.plannerNote.size() <= 300 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCreatorScript(data) {
+      return data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+        data.userId == request.auth.uid &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.topic is string && data.topic.size() <= 250 &&
+        data.platform is string && data.platform.size() >= 1 && data.platform.size() <= 60 &&
+        data.format is string && data.format.size() >= 1 && data.format.size() <= 80 &&
+        data.language is string && data.language.size() >= 1 && data.language.size() <= 50 &&
+        data.duration is string && data.duration.size() <= 80 &&
+        data.targetAudience is string && data.targetAudience.size() <= 250 &&
+        data.tone is string && data.tone.size() <= 60 &&
+        data.storytellingStyle is string && data.storytellingStyle.size() <= 80 &&
+        data.objective is string && data.objective.size() <= 120 &&
+        data.folder is string && data.folder.size() >= 1 && data.folder.size() <= 60 &&
+        data.content is string && data.content.size() <= 30000 &&
+        data.wordCount is int && data.wordCount >= 0 && data.wordCount <= 20000 &&
+        data.estimatedSeconds is int && data.estimatedSeconds >= 0 && data.estimatedSeconds <= 36000 &&
+        data.favorite is bool &&
+        data.revisionCount is int && data.revisionCount >= 0 && data.revisionCount <= 10000 &&
+        data.lastEditedSummary is string && data.lastEditedSummary.size() <= 160 &&
+        (!('sourceIdeaId' in data) || (data.sourceIdeaId is string && data.sourceIdeaId.size() <= 128)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBrainMessage(data) {
+      return data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+        data.userId == request.auth.uid &&
+        data.role in ['user', 'model'] &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 16000 &&
+        data.saved is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDateOrEmpty(value) {
+      return value is string && (value == '' || value.matches('^\\d{4}-\\d{2}-\\d{2}$'));
+    }
+
+    function isValidTimeHHmm(value) {
+      return value is string && value.matches('^([01]\\d|2[0-3]):[0-5]\\d$');
+    }
+
+    function isValidPlannerItem(data) {
+      return data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+        data.userId == request.auth.uid &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.description is string && data.description.size() <= 2000 &&
+        data.platform is string && data.platform.size() >= 1 && data.platform.size() <= 60 &&
+        data.format is string && data.format.size() >= 1 && data.format.size() <= 80 &&
+        data.status in ['Idea', 'Draft', 'In Progress', 'Ready', 'Published'] &&
+        data.priority in ['Low', 'Medium', 'High'] &&
+        isValidDateOrEmpty(data.scheduledDate) &&
+        isValidTimeHHmm(data.scheduledTime) &&
+        data.reminderEnabled is bool &&
+        data.reminderMinutesBefore is int && data.reminderMinutesBefore >= 0 && data.reminderMinutesBefore <= 10080 &&
+        (!('sourceIdeaId' in data) || (data.sourceIdeaId is string && data.sourceIdeaId.size() <= 128)) &&
+        (!('sourceScriptId' in data) || (data.sourceScriptId is string && data.sourceScriptId.size() <= 128)) &&
+        data.checklistNotes is string && data.checklistNotes.size() <= 1500 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCreatorTask(data) {
+      return data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+        data.userId == request.auth.uid &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 180 &&
+        isValidDateOrEmpty(data.dueDate) &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 50 &&
+        data.priority in ['Low', 'Medium', 'High'] &&
+        data.completed is bool &&
+        (!('linkedPlannerItemId' in data) || (data.linkedPlannerItemId is string && data.linkedPlannerItemId.size() <= 128)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGrowthSnapshot(data) {
+      return data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+        data.userId == request.auth.uid &&
+        data.platform is string && data.platform.size() >= 1 && data.platform.size() <= 60 &&
+        data.snapshotDate is string && data.snapshotDate.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.followers is int && data.followers >= 0 && data.followers <= 1000000000 &&
+        data.views is int && data.views >= 0 && data.views <= 100000000000 &&
+        data.engagementRate is number && data.engagementRate >= 0 && data.engagementRate <= 100 &&
+        data.postsCount is int && data.postsCount >= 0 && data.postsCount <= 100000 &&
+        data.notes is string && data.notes.size() <= 500 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBrandDeal(data) {
+      return data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+        data.userId == request.auth.uid &&
+        data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 120 &&
+        data.contactName is string && data.contactName.size() <= 120 &&
+        data.contactEmail is string && data.contactEmail.size() <= 160 &&
+        data.campaignTitle is string && data.campaignTitle.size() >= 1 && data.campaignTitle.size() <= 160 &&
+        data.platform is string && data.platform.size() >= 1 && data.platform.size() <= 60 &&
+        data.deliverables is string && data.deliverables.size() <= 1000 &&
+        data.stage in ['Inquiry', 'Negotiation', 'Contract Sent', 'Signed', 'In Production', 'Submitted', 'Revision', 'Approved', 'Paid'] &&
+        data.currencyCode in ['INR', 'USD', 'EUR', 'GBP'] &&
+        data.dealAmount is number && data.dealAmount >= 0 && data.dealAmount <= 1000000000 &&
+        data.amountReceived is number && data.amountReceived >= 0 && data.amountReceived <= 1000000000 &&
+        isValidDateOrEmpty(data.dueDate) &&
+        data.notes is string && data.notes.size() <= 1500 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFinanceEntry(data) {
+      return data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+        data.userId == request.auth.uid &&
+        data.entryType in ['Income', 'Expense'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+        data.amount is number && data.amount >= 0 && data.amount <= 1000000000 &&
+        data.currencyCode in ['INR', 'USD', 'EUR', 'GBP'] &&
+        data.entryDate is string && data.entryDate.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.paymentStatus in ['Received', 'Pending', 'Paid'] &&
+        data.counterparty is string && data.counterparty.size() <= 120 &&
+        data.notes is string && data.notes.size() <= 1000 &&
+        (!('linkedDealId' in data) || (data.linkedDealId is string && data.linkedDealId.size() <= 128)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll([
+          'userId', 'fullName', 'username', 'bio', 'niche', 'preferredLanguage',
+          'mainPlatform', 'otherPlatforms', 'followerRange', 'experienceLevel',
+          'primaryObjective', 'monthlyContentGoal', 'currencyCode',
+          'onboardingCompleted', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'fullName', 'username', 'bio', 'photoUrl', 'niche', 'preferredLanguage',
+          'mainPlatform', 'otherPlatforms', 'followerRange', 'experienceLevel',
+          'primaryObjective', 'monthlyContentGoal', 'monthlyFollowerGoal', 'currencyCode',
+          'onboardingCompleted', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidCreatorProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidCreatorProfile(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName', 'username', 'bio', 'photoUrl', 'niche', 'preferredLanguage',
+          'mainPlatform', 'otherPlatforms', 'followerRange', 'experienceLevel',
+          'primaryObjective', 'monthlyContentGoal', 'monthlyFollowerGoal',
+          'currencyCode', 'onboardingCompleted', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // AI Idea Studio subcollection
+      match /ideas/{ideaId} {
+        allow get: if isOwner(userId) && isValidId(ideaId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(ideaId) &&
+          incoming().keys().hasAll([
+            'userId', 'title', 'summary', 'targetAudience', 'hook', 'contentFormat',
+            'platform', 'category', 'language', 'tone', 'objective', 'valueProposition',
+            'thumbnailConcept', 'suggestedDuration', 'suggestedCta', 'contentStructure',
+            'favorite', 'queuedForPlanner', 'plannerNote', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'title', 'summary', 'targetAudience', 'hook', 'contentFormat',
+            'platform', 'category', 'language', 'tone', 'objective', 'valueProposition',
+            'thumbnailConcept', 'suggestedDuration', 'suggestedCta', 'contentStructure',
+            'favorite', 'queuedForPlanner', 'plannerNote', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidContentIdea(incoming());
+
+        allow update: if isOwner(userId) &&
+          isValidId(ideaId) &&
+          isValidContentIdea(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'summary', 'targetAudience', 'hook', 'contentFormat',
+            'platform', 'category', 'language', 'tone', 'objective', 'valueProposition',
+            'thumbnailConcept', 'suggestedDuration', 'suggestedCta', 'contentStructure',
+            'favorite', 'queuedForPlanner', 'plannerNote', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(ideaId);
+      }
+
+      // Script Studio subcollection
+      match /scripts/{scriptId} {
+        allow get: if isOwner(userId) && isValidId(scriptId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(scriptId) &&
+          incoming().keys().hasAll([
+            'userId', 'title', 'topic', 'platform', 'format', 'language', 'duration',
+            'targetAudience', 'tone', 'storytellingStyle', 'objective', 'folder',
+            'content', 'wordCount', 'estimatedSeconds', 'favorite', 'revisionCount',
+            'lastEditedSummary', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'title', 'topic', 'platform', 'format', 'language', 'duration',
+            'targetAudience', 'tone', 'storytellingStyle', 'objective', 'folder',
+            'content', 'wordCount', 'estimatedSeconds', 'favorite', 'revisionCount',
+            'lastEditedSummary', 'sourceIdeaId', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidCreatorScript(incoming());
+
+        allow update: if isOwner(userId) &&
+          isValidId(scriptId) &&
+          isValidCreatorScript(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'topic', 'platform', 'format', 'language', 'duration',
+            'targetAudience', 'tone', 'storytellingStyle', 'objective', 'folder',
+            'content', 'wordCount', 'estimatedSeconds', 'favorite', 'revisionCount',
+            'lastEditedSummary', 'sourceIdeaId', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(scriptId);
+      }
+
+      // Creator Brain conversations subcollection
+      match /conversations/{conversationId} {
+        allow get: if isOwner(userId) && isValidId(conversationId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(conversationId) &&
+          incoming().keys().hasAll(['userId', 'role', 'text', 'saved', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'role', 'text', 'saved', 'createdAt', 'updatedAt']) &&
+          isValidBrainMessage(incoming());
+
+        allow update: if isOwner(userId) &&
+          isValidId(conversationId) &&
+          isValidBrainMessage(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().role == existing().role &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['saved', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(conversationId);
+      }
+
+      // Content Planner subcollection
+      match /plannerItems/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(itemId) &&
+          incoming().keys().hasAll([
+            'userId', 'title', 'description', 'platform', 'format', 'status',
+            'priority', 'scheduledDate', 'scheduledTime', 'reminderEnabled',
+            'reminderMinutesBefore', 'checklistNotes', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'title', 'description', 'platform', 'format', 'status',
+            'priority', 'scheduledDate', 'scheduledTime', 'reminderEnabled',
+            'reminderMinutesBefore', 'sourceIdeaId', 'sourceScriptId',
+            'checklistNotes', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidPlannerItem(incoming());
+
+        allow update: if isOwner(userId) &&
+          isValidId(itemId) &&
+          isValidPlannerItem(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'description', 'platform', 'format', 'status',
+            'priority', 'scheduledDate', 'scheduledTime', 'reminderEnabled',
+            'reminderMinutesBefore', 'sourceIdeaId', 'sourceScriptId',
+            'checklistNotes', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+
+      // Creator Tasks subcollection
+      match /tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(taskId) &&
+          incoming().keys().hasAll([
+            'userId', 'title', 'dueDate', 'category', 'priority',
+            'completed', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'title', 'dueDate', 'category', 'priority',
+            'completed', 'linkedPlannerItemId', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidCreatorTask(incoming());
+
+        allow update: if isOwner(userId) &&
+          isValidId(taskId) &&
+          isValidCreatorTask(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'dueDate', 'category', 'priority',
+            'completed', 'linkedPlannerItemId', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      // Growth Tracker manual snapshots subcollection
+      match /growthSnapshots/{snapshotId} {
+        allow get: if isOwner(userId) && isValidId(snapshotId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(snapshotId) &&
+          incoming().keys().hasAll([
+            'userId', 'platform', 'snapshotDate', 'followers', 'views',
+            'engagementRate', 'postsCount', 'notes', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'platform', 'snapshotDate', 'followers', 'views',
+            'engagementRate', 'postsCount', 'notes', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidGrowthSnapshot(incoming());
+
+        allow update: if isOwner(userId) &&
+          isValidId(snapshotId) &&
+          isValidGrowthSnapshot(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'platform', 'snapshotDate', 'followers', 'views',
+            'engagementRate', 'postsCount', 'notes', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(snapshotId);
+      }
+
+      // Brand Deal Manager subcollection
+      match /brandDeals/{dealId} {
+        allow get: if isOwner(userId) && isValidId(dealId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(dealId) &&
+          incoming().keys().hasAll([
+            'userId', 'brandName', 'contactName', 'contactEmail', 'campaignTitle',
+            'platform', 'deliverables', 'stage', 'currencyCode', 'dealAmount',
+            'amountReceived', 'dueDate', 'notes', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'brandName', 'contactName', 'contactEmail', 'campaignTitle',
+            'platform', 'deliverables', 'stage', 'currencyCode', 'dealAmount',
+            'amountReceived', 'dueDate', 'notes', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidBrandDeal(incoming());
+
+        allow update: if isOwner(userId) &&
+          isValidId(dealId) &&
+          isValidBrandDeal(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'brandName', 'contactName', 'contactEmail', 'campaignTitle',
+            'platform', 'deliverables', 'stage', 'currencyCode', 'dealAmount',
+            'amountReceived', 'dueDate', 'notes', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(dealId);
+      }
+
+      // Creator Finance ledger subcollection
+      match /financeEntries/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(entryId) &&
+          incoming().keys().hasAll([
+            'userId', 'entryType', 'title', 'category', 'amount', 'currencyCode',
+            'entryDate', 'paymentStatus', 'counterparty', 'notes', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'entryType', 'title', 'category', 'amount', 'currencyCode',
+            'entryDate', 'paymentStatus', 'counterparty', 'notes', 'linkedDealId',
+            'createdAt', 'updatedAt'
+          ]) &&
+          isValidFinanceEntry(incoming());
+
+        allow update: if isOwner(userId) &&
+          isValidId(entryId) &&
+          isValidFinanceEntry(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'entryType', 'title', 'category', 'amount', 'currencyCode',
+            'entryDate', 'paymentStatus', 'counterparty', 'notes', 'linkedDealId',
+            'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">INFLUMANAGE</string>
+    <string name="app_tagline">Create. Manage. Grow.</string>
+    <string name="sign_in_google">Continue with Google</string>
+    <string name="sign_in_subtitle">One refined workspace for your creator business.</string>
+    <string name="onboarding_title">Build your creator profile</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_create">Create</string>
+    <string name="nav_planner">Planner</string>
+    <string name="nav_growth">Growth</string>
+    <string name="nav_profile">Profile</string>
+</resources>

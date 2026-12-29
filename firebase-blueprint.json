@@ -1,0 +1,278 @@
+{
+  "entities": {
+    "CreatorProfile": {
+      "title": "CreatorProfile",
+      "description": "Private creator profile, onboarding configuration, and monthly goals for INFLUMANAGE.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated Firebase UID owning this profile document." },
+        "fullName": { "type": "string", "description": "Creator full display name (1-100 chars)." },
+        "username": { "type": "string", "description": "Creator handle/username (2-40 chars)." },
+        "bio": { "type": "string", "description": "Short creator biography (0-400 chars)." },
+        "photoUrl": { "type": "string", "description": "Optional remote HTTPS profile image URL (0-1000 chars)." },
+        "niche": { "type": "string", "description": "Primary content category or niche." },
+        "preferredLanguage": { "type": "string", "description": "Preferred content and workspace language." },
+        "mainPlatform": { "type": "string", "description": "Primary publishing platform." },
+        "otherPlatforms": { "type": "array", "description": "Other active platforms (up to 10 string entries)." },
+        "followerRange": { "type": "string", "description": "Self-reported follower or subscriber range." },
+        "experienceLevel": { "type": "string", "description": "Creator experience level." },
+        "primaryObjective": { "type": "string", "description": "Primary creator business objective." },
+        "monthlyContentGoal": { "type": "integer", "description": "Target content pieces per month (1-300)." },
+        "monthlyFollowerGoal": { "type": "integer", "description": "Optional target follower growth per month (0-100000000)." },
+        "currencyCode": { "type": "string", "enum": ["INR", "USD", "EUR", "GBP"] },
+        "onboardingCompleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId", "fullName", "username", "bio", "niche", "preferredLanguage",
+        "mainPlatform", "otherPlatforms", "followerRange", "experienceLevel",
+        "primaryObjective", "monthlyContentGoal", "currencyCode",
+        "onboardingCompleted", "createdAt", "updatedAt"
+      ]
+    },
+    "ContentIdea": {
+      "title": "ContentIdea",
+      "description": "AI-generated or user-saved content idea belonging to a creator.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "targetAudience": { "type": "string" },
+        "hook": { "type": "string" },
+        "contentFormat": { "type": "string" },
+        "platform": { "type": "string" },
+        "category": { "type": "string" },
+        "language": { "type": "string" },
+        "tone": { "type": "string" },
+        "objective": { "type": "string" },
+        "valueProposition": { "type": "string" },
+        "thumbnailConcept": { "type": "string" },
+        "suggestedDuration": { "type": "string" },
+        "suggestedCta": { "type": "string" },
+        "contentStructure": { "type": "array" },
+        "favorite": { "type": "boolean" },
+        "queuedForPlanner": { "type": "boolean" },
+        "plannerNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "title", "summary", "targetAudience", "hook", "contentFormat",
+        "platform", "category", "language", "tone", "objective", "valueProposition",
+        "thumbnailConcept", "suggestedDuration", "suggestedCta", "contentStructure",
+        "favorite", "queuedForPlanner", "plannerNote", "createdAt", "updatedAt"
+      ]
+    },
+    "CreatorScript": {
+      "title": "CreatorScript",
+      "description": "Editable AI-assisted video or podcast script owned by a creator.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "topic": { "type": "string" },
+        "platform": { "type": "string" },
+        "format": { "type": "string" },
+        "language": { "type": "string" },
+        "duration": { "type": "string" },
+        "targetAudience": { "type": "string" },
+        "tone": { "type": "string" },
+        "storytellingStyle": { "type": "string" },
+        "objective": { "type": "string" },
+        "folder": { "type": "string" },
+        "content": { "type": "string" },
+        "wordCount": { "type": "integer" },
+        "estimatedSeconds": { "type": "integer" },
+        "favorite": { "type": "boolean" },
+        "revisionCount": { "type": "integer" },
+        "lastEditedSummary": { "type": "string" },
+        "sourceIdeaId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "title", "topic", "platform", "format", "language", "duration",
+        "targetAudience", "tone", "storytellingStyle", "objective", "folder",
+        "content", "wordCount", "estimatedSeconds", "favorite", "revisionCount",
+        "lastEditedSummary", "createdAt", "updatedAt"
+      ]
+    },
+    "BrainMessage": {
+      "title": "BrainMessage",
+      "description": "Single conversational turn in the Creator Brain AI assistant.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "model"] },
+        "text": { "type": "string" },
+        "saved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "role", "text", "saved", "createdAt", "updatedAt"]
+    },
+    "PlannerItem": {
+      "title": "PlannerItem",
+      "description": "Scheduled content plan item with workflow status, date/time, optional idea/script links, and local reminder config.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "platform": { "type": "string" },
+        "format": { "type": "string" },
+        "status": { "type": "string", "enum": ["Idea", "Draft", "In Progress", "Ready", "Published"] },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High"] },
+        "scheduledDate": { "type": "string", "description": "ISO YYYY-MM-DD or empty string if unscheduled." },
+        "scheduledTime": { "type": "string", "description": "24-hour HH:mm string." },
+        "reminderEnabled": { "type": "boolean" },
+        "reminderMinutesBefore": { "type": "integer" },
+        "sourceIdeaId": { "type": "string" },
+        "sourceScriptId": { "type": "string" },
+        "checklistNotes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "title", "description", "platform", "format", "status",
+        "priority", "scheduledDate", "scheduledTime", "reminderEnabled",
+        "reminderMinutesBefore", "checklistNotes", "createdAt", "updatedAt"
+      ]
+    },
+    "CreatorTask": {
+      "title": "CreatorTask",
+      "description": "Actionable production checklist task for creators, optionally linked to a planner item.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "dueDate": { "type": "string", "description": "ISO YYYY-MM-DD or empty string." },
+        "category": { "type": "string" },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High"] },
+        "completed": { "type": "boolean" },
+        "linkedPlannerItemId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "title", "dueDate", "category", "priority",
+        "completed", "createdAt", "updatedAt"
+      ]
+    },
+    "GrowthSnapshot": {
+      "title": "GrowthSnapshot",
+      "description": "Manual periodic social platform metrics snapshot entered by the creator.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "platform": { "type": "string" },
+        "snapshotDate": { "type": "string", "description": "ISO YYYY-MM-DD." },
+        "followers": { "type": "integer" },
+        "views": { "type": "integer" },
+        "engagementRate": { "type": "number" },
+        "postsCount": { "type": "integer" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "platform", "snapshotDate", "followers", "views",
+        "engagementRate", "postsCount", "notes", "createdAt", "updatedAt"
+      ]
+    },
+    "BrandDeal": {
+      "title": "BrandDeal",
+      "description": "9-stage brand sponsorship collaboration record with separate deal value and received payments.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "brandName": { "type": "string" },
+        "contactName": { "type": "string" },
+        "contactEmail": { "type": "string" },
+        "campaignTitle": { "type": "string" },
+        "platform": { "type": "string" },
+        "deliverables": { "type": "string" },
+        "stage": {
+          "type": "string",
+          "enum": ["Inquiry", "Negotiation", "Contract Sent", "Signed", "In Production", "Submitted", "Revision", "Approved", "Paid"]
+        },
+        "currencyCode": { "type": "string", "enum": ["INR", "USD", "EUR", "GBP"] },
+        "dealAmount": { "type": "number" },
+        "amountReceived": { "type": "number" },
+        "dueDate": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "brandName", "contactName", "contactEmail", "campaignTitle",
+        "platform", "deliverables", "stage", "currencyCode", "dealAmount",
+        "amountReceived", "dueDate", "notes", "createdAt", "updatedAt"
+      ]
+    },
+    "FinanceEntry": {
+      "title": "FinanceEntry",
+      "description": "Creator income or expense ledger entry used for net profit and monthly breakdown calculations.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "entryType": { "type": "string", "enum": ["Income", "Expense"] },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "amount": { "type": "number" },
+        "currencyCode": { "type": "string", "enum": ["INR", "USD", "EUR", "GBP"] },
+        "entryDate": { "type": "string" },
+        "paymentStatus": { "type": "string", "enum": ["Received", "Pending", "Paid"] },
+        "counterparty": { "type": "string" },
+        "notes": { "type": "string" },
+        "linkedDealId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "entryType", "title", "category", "amount", "currencyCode",
+        "entryDate", "paymentStatus", "counterparty", "notes", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/CreatorProfile" },
+      "description": "Owner-only creator profile document storing onboarding selections and goals."
+    },
+    "/users/{userId}/ideas/{ideaId}": {
+      "schema": { "$ref": "#/entities/ContentIdea" },
+      "description": "Saved AI-generated and edited content ideas scoped to owner."
+    },
+    "/users/{userId}/scripts/{scriptId}": {
+      "schema": { "$ref": "#/entities/CreatorScript" },
+      "description": "Saved creator scripts with metadata, folder, and word count metrics scoped to owner."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/BrainMessage" },
+      "description": "Creator Brain chat message history scoped to owner."
+    },
+    "/users/{userId}/plannerItems/{itemId}": {
+      "schema": { "$ref": "#/entities/PlannerItem" },
+      "description": "Content planner calendar entries and workflow items scoped to owner."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/CreatorTask" },
+      "description": "Creator production checklist tasks scoped to owner."
+    },
+    "/users/{userId}/growthSnapshots/{snapshotId}": {
+      "schema": { "$ref": "#/entities/GrowthSnapshot" },
+      "description": "Manual platform growth metric snapshots scoped to owner."
+    },
+    "/users/{userId}/brandDeals/{dealId}": {
+      "schema": { "$ref": "#/entities/BrandDeal" },
+      "description": "Brand collaboration pipeline entries scoped to owner."
+    },
+    "/users/{userId}/financeEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/FinanceEntry" },
+      "description": "Creator income and expense entries scoped to owner."
+    }
+  }
+}
